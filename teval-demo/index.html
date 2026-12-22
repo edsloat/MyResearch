@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TEval Rating App demo</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <div class="demo-bar">
+    <span><b>Demo:</b> all people and scores are fictional. Changes you make stay in this browser only.</span>
+    <button type="button" id="demo-reset">Reset demo</button>
+  </div>
+  <header class="topbar">
+    <div>
+      <h1>Rating App</h1>
+      <div id="context" class="context" hidden></div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="link" id="rubric-link">Scoring rubric</button>
+      <div id="who" class="who" hidden>
+        <span id="who-name"></span>
+        <button type="button" class="link" id="sign-out">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Sign in (demo stand-in for network login) -->
+    <section id="view-signin" class="view card narrow" hidden>
+      <h2>Sign in</h2>
+      <p class="muted">In the full version you'll be signed in automatically with your network login. For this demo, type one of the usernames below. No password is needed.</p>
+      <form id="signin-form">
+        <label for="username">Network username</label>
+        <input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <p id="signin-error" class="error" role="alert" hidden></p>
+        <button type="submit" class="primary">Continue</button>
+      </form>
+      <p class="muted small demo-hint">Demo usernames: <b>abrooks</b>, <b>jlee</b> (Lincoln Elementary) · <b>rjohnson</b> (Roosevelt Middle) · <b>qmurphy</b> (Jefferson High)</p>
+    </section>
+
+    <!-- Evaluation list -->
+    <section id="view-list" class="view" hidden>
+      <div class="list-head">
+        <h2>Evaluations</h2>
+        <button type="button" class="primary" id="new-eval">+ New evaluation</button>
+      </div>
+      <div class="mode-switch" role="tablist" aria-label="List layout">
+        <button type="button" role="tab" data-mode="teacher" aria-selected="true">By teacher</button>
+        <button type="button" role="tab" data-mode="evaluation" aria-selected="false">By evaluation</button>
+        <button type="button" role="tab" data-mode="summary" aria-selected="false">Summary</button>
+      </div>
+      <div class="filters summary-mode">
+        <select id="summary-from" aria-label="Ratings included in averages"></select>
+        <select id="summary-rater" aria-label="Rater">
+          <option value="all">All raters at my school</option>
+          <option value="me">My evaluations only</option>
+        </select>
+      </div>
+      <div class="filters teacher-mode">
+        <div class="search-wrap"><input type="search" id="teacher-search" placeholder="Search by teacher…" aria-label="Search teachers" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="teacher-search-list"><ul id="teacher-search-list" class="suggestions" role="listbox" hidden></ul></div>
+        <label class="check"><input type="checkbox" id="show-all-teachers"> Include teachers with no evaluations</label>
+      </div>
+      <div class="filters eval-mode">
+        <select id="list-scope" aria-label="Show">
+          <option value="mine">My evaluations</option>
+          <option value="all">All evaluations at my school</option>
+        </select>
+        <select id="list-type" aria-label="Evaluation type">
+          <option value="">All types</option>
+        </select>
+        <div class="search-wrap"><input type="search" id="list-search" placeholder="Search by teacher…" aria-label="Search by teacher" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="list-search-list"><ul id="list-search-list" class="suggestions" role="listbox" hidden></ul></div>
+      </div>
+      <div id="eval-list" class="eval-list"></div>
+    </section>
+
+    <!-- Scoring rubric -->
+    <section id="view-rubric" class="view" hidden>
+      <div class="list-head">
+        <h2>Scoring rubric</h2>
+        <button type="button" id="rubric-back">← Back</button>
+      </div>
+      <p id="rubric-notice" class="notice small" hidden></p>
+      <p class="muted">Use these descriptions as the ruler for every rating. Score what was observed, not what was intended.</p>
+      <nav id="rubric-toc" class="rubric-toc" aria-label="Rating components"></nav>
+      <section class="card">
+        <h3>The four score levels</h3>
+        <div id="rubric-levels" class="levels"></div>
+      </section>
+      <div id="rubric-items"></div>
+    </section>
+
+    <!-- Evaluation form -->
+    <section id="view-form" class="view" hidden>
+      <form id="eval-form" novalidate>
+        <div class="list-head">
+          <h2 id="form-title">New evaluation</h2>
+        </div>
+        <p id="form-meta" class="muted small"></p>
+        <p id="view-only" class="notice" hidden></p>
+
+        <fieldset class="card">
+          <legend>Teacher and evaluation type</legend>
+          <div id="teacher-pick" class="grid">
+            <div>
+              <label for="teacher-select">Teacher being evaluated *</label>
+              <select id="teacher-select"></select>
+            </div>
+            <div>
+              <label for="type-select">Evaluation type *</label>
+              <select id="type-select" disabled></select>
+            </div>
+          </div>
+          <p id="teacher-name" class="teacher-name" hidden></p>
+          <dl id="teacher-details" class="details"></dl>
+          <div id="teacher-history" class="history" hidden></div>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend>Ratings</legend>
+          <ul id="scale-key" class="scale-key"></ul>
+          <p id="walk-through-note" class="notice small" hidden>Walk Through: rate only the components you observed. Walk-throughs are supporting guidance and don't count toward the teacher's formal or summative rating.</p>
+          <p class="muted small rate-hint">Tap a selected score again to clear it.</p>
+          <ol id="items" class="items"></ol>
+          <p id="rating-summary" class="muted small"></p>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend>Comments</legend>
+          <textarea id="comments" rows="4" placeholder="Optional comments"></textarea>
+        </fieldset>
+
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="button" id="cancel">Back to list</button>
+          <button type="submit" class="primary" id="save">Save</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="demo-data.js"></script>
+  <script src="demo-api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
